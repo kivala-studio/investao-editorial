@@ -81,6 +81,11 @@ describe("canonical native subset", () => {
       normalizeMarkdown("Heading\n=======\n\n- wrapped\n  item\n\nA  \nline"),
     ).toBe("# Heading\n\n- wrapped item\n\nA line");
   });
+  it("keeps pipe tables on their own lines", () => {
+    const table = "| Escalão | Taxa |\n|---|--:|\n| Cluster 3 | 2,00% |";
+    expect(validateMarkdown(table)).toEqual([]);
+    expect(normalizeMarkdown(table).split("\n")).toHaveLength(3);
+  });
   it("warns on complex quote and list blocks", () => {
     expect(validateMarkdown("> ## Nested heading")).not.toEqual([]);
     expect(validateMarkdown("- First\n\n  Second paragraph")).not.toEqual([]);

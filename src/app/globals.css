@@ -578,6 +578,22 @@ td p {
 .markdown p {
   white-space: pre-wrap;
 }
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
+}
+.markdown th,
+.markdown td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.markdown th {
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+}
 .markdown-input {
   font: 12px/1.7 monospace;
 }

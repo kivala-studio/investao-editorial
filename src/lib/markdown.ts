@@ -1,5 +1,7 @@
 import { parseDocument } from "yaml";
-import { unified } from "unified";
+import { unified, type Processor } from "unified";
+import { gfmTable } from "micromark-extension-gfm-table";
+import { gfmTableFromMarkdown, gfmTableToMarkdown } from "mdast-util-gfm-table";
 import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { visit } from "unist-util-visit";
@@ -27,6 +29,13 @@ export function safeURL(value: string): boolean {
     return false;
   }
 }
+// GFM tables only: the native readers render pipe tables, not the rest of GFM.
+export function remarkTables(this: Processor) {
+  const data = this.data();
+  (data.micromarkExtensions ??= []).push(gfmTable());
+  (data.fromMarkdownExtensions ??= []).push(gfmTableFromMarkdown());
+  (data.toMarkdownExtensions ??= []).push(gfmTableToMarkdown());
+}
 const supported = new Set([
   "root",
   "heading",
@@ -40,10 +49,14 @@ const supported = new Set([
   "blockquote",
   "thematicBreak",
   "break",
+  "table",
+  "tableRow",
+  "tableCell",
 ]);
 export function validateMarkdown(body: string): string[] {
   const warnings = new Set<string>();
-  visit(unified().use(remarkParse).parse(body), (node, _index, parent) => {
+  const tree = unified().use(remarkParse).use(remarkTables).parse(body);
+  visit(tree, (node, _index, parent) => {
     if (
       parent?.type === "blockquote" &&
       !["paragraph", "text"].includes(node.type)
@@ -175,14 +188,17 @@ export function slugify(title: string): string {
 
 // Canonicalize the allowed subset so the portal and native reader agree on blocks.
 export function normalizeMarkdown(body: string): string {
-  const processor = unified().use(remarkParse).use(remarkStringify, {
-    bullet: "-",
-    rule: "-",
-    ruleRepetition: 3,
-    emphasis: "*",
-    strong: "*",
-    listItemIndent: "one",
-  });
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkTables)
+    .use(remarkStringify, {
+      bullet: "-",
+      rule: "-",
+      ruleRepetition: 3,
+      emphasis: "*",
+      strong: "*",
+      listItemIndent: "one",
+    });
   const tree = processor.parse(body);
   visit(tree, "break", (node, index, parent) => {
     if (parent && index !== undefined)

@@ -1,7 +1,7 @@
 import { periodBasis } from "@/lib/periods";
 import Markdown from "react-markdown";
 import type { Article, Reference, Security } from "@/lib/types";
-import { normalizeMarkdown, safeURL } from "@/lib/markdown";
+import { normalizeMarkdown, remarkTables, safeURL } from "@/lib/markdown";
 export function Preview({
   article,
   categories,
@@ -38,6 +38,7 @@ export function Preview({
       <div className="markdown">
         <Markdown
           skipHtml
+          remarkPlugins={[remarkTables]}
           allowedElements={[
             "h1",
             "h2",
@@ -55,6 +56,12 @@ export function Preview({
             "blockquote",
             "hr",
             "br",
+            "table",
+            "thead",
+            "tbody",
+            "tr",
+            "th",
+            "td",
           ]}
           urlTransform={(url) => (safeURL(url) ? url : "")}
         >
